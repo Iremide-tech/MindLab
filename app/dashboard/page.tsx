@@ -18,6 +18,7 @@ import BillingSummary from "@/components/BillingSummary";
 import NoteImportModal from "@/components/NoteImportModal";
 import type { MindMapNode } from "@/lib/mindmap";
 import { createClient } from "@/lib/supabase/client";
+import InviteCollaboratorModal from "@/components/InviteCollaboratorModal";
 
 type SavedResearchMap = {
   id: string;
@@ -72,6 +73,7 @@ export default function Home() {
   const [savedMaps, setSavedMaps] = useState<SavedResearchMap[]>([]);
   const [loadingMaps, setLoadingMaps] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [showInvite, setShowInvite] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
 
   useEffect(() => {
@@ -590,7 +592,31 @@ export default function Home() {
       >
         Import notes
       </button>
-
+            <button
+        type="button"
+        onClick={() => {
+          if (!isPaid) {
+            setSaveMessage("Invites are on Student and Research plans.");
+            setMenuOpen(false);
+            return;
+          }
+          if (!currentMapId) {
+            setSaveMessage("Save the map first, then invite collaborators.");
+            setMenuOpen(false);
+            return;
+          }
+          if (isCollaborator) {
+            setSaveMessage("Only the workspace owner can invite.");
+            setMenuOpen(false);
+            return;
+          }
+          setShowInvite(true);
+          setMenuOpen(false);
+        }}
+        className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-left text-sm font-medium"
+      >
+        Invite collaborator
+      </button>
       <button
         type="button"
         onClick={() => {
