@@ -814,8 +814,8 @@ export default function Home() {
           </div>
         ) : null}
       </header>
-
-      <div className={`h-full w-full ${menuOpen ? "pt-72" : "pt-16"} lg:pt-[68px]`}>
+<div className={`h-full w-full ${menuOpen ? "pt-72" : "pt-16"} lg:pt-[68px]`}>
+      
         <MindMap
           nodes={nodes}
           edges={edges}
@@ -884,7 +884,7 @@ export default function Home() {
                         (edge.source === connection.target && edge.target === connection.source)
                       );
                       return (
-                        <article key={`${connection.source}-${connection.target}-${index}`}
+                       <article key={`${connection.source}-${connection.target}-${index}`}
                           className="rounded-xl border border-white/10 bg-white/5 p-4">
                           <h3 className="text-sm font-semibold text-lab-lime-light">{connection.label}</h3>
                           <p className="mt-2 text-sm leading-relaxed text-white/65">{connection.explanation}</p>
@@ -918,6 +918,14 @@ export default function Home() {
         isPaid={isPaid}
         mapId={currentMapId}
         onMapGenerated={handleImportedMap}
+      />
+
+            <InviteCollaboratorModal
+        open={showInvite}
+        onClose={() => setShowInvite(false)}
+        mapId={currentMapId}
+        isPaid={isPaid}
+        isOwner={!isCollaborator}
       />
 
       {showSavedMaps ? (
