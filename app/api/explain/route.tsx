@@ -18,7 +18,7 @@ const ai = new GoogleGenAI({
 });
 
 function endsWithCompleteSentence(text: string) {
-  return /[.!?]["')\]]?\s*$/.test(text.trim());
+  return /[.!?][\"')\]]?\s*$/.test(text.trim());
 }
 
 function removeIncompleteTrailingSentence(text: string) {
@@ -127,9 +127,9 @@ Rules:
 - Explain exactly how the example demonstrates the concept, in 2–4 short paragraphs if needed.
 - Cover the key idea, why it matters, and one practical takeaway.
 - Use simple language without unnecessary jargon.
-- Keep the response about 150–220 words.
+- Keep the response about 120–180 words (prefer finishing cleanly over running long).
 - Ensure the example is accurate and relevant.
-- End with a complete sentence and final punctuation.
+- CRITICAL: Always end with a complete sentence and final punctuation. Never stop mid-sentence.
 `
         : `
 You are an AI research tutor.
@@ -150,8 +150,8 @@ Rules:
 - Cover what it is, why it matters, and how it connects to related ideas when useful.
 - Avoid unnecessary jargon; if a technical term is essential, define it briefly.
 - Do not oversimplify so much that the explanation becomes inaccurate or incomplete.
-- Write a self-contained explanation of about 150–220 words (enough depth to actually teach the idea).
-- Use complete sentences only. End after a finished sentence with a period, question mark, or exclamation mark.
+- Write a self-contained explanation of about 120–180 words.
+- CRITICAL: Use complete sentences only. End after a finished sentence with a period, question mark, or exclamation mark. Never stop mid-sentence.
 `;
 
     const response = await ai.interactions.create({
@@ -166,11 +166,17 @@ Rules:
       throw new Error("The AI returned an empty explanation.");
     }
 
-    if (mode !== "example" && !endsWithCompleteSentence(explanation)) {
+    // Apply completion cleanup for both simpler and example modes
+    if (!endsWithCompleteSentence(explanation)) {
       try {
+        const rewriteInstruction =
+          mode === "example"
+            ? `Rewrite this real-world example as one self-contained 120–180 word response. Keep the scenario and the concept link; use only complete sentences and end with punctuation. Do not mention that you are rewriting it.\n\n${explanation}`
+            : `Rewrite this explanation as one self-contained 120–180 word response for a curious student. Keep the key ideas; use only complete sentences and end with punctuation. Do not mention that you are rewriting it.\n\n${explanation}`;
+
         const retry = await ai.interactions.create({
           model: "gemini-3.8-flash",
-          input: `Rewrite this explanation as one self-contained 150–220 word response for a curious student. Keep the key ideas; use only complete sentences and end with punctuation. Do not mention that you are rewriting it.\n\n${explanation}`,
+          input: rewriteInstruction,
           generation_config: getGenerationConfig(AI_GENERATION_LIMITS.explain),
         });
         const revisedExplanation = retry.output_text?.trim();
