@@ -19,6 +19,7 @@ import NoteImportModal from "@/components/NoteImportModal";
 import type { MindMapNode } from "@/lib/mindmap";
 import { createClient } from "@/lib/supabase/client";
 import InviteCollaboratorModal from "@/components/InviteCollaboratorModal";
+import WorkspaceChat from "@/components/WorkspaceChat";
 
 type SavedResearchMap = {
   id: string;
@@ -74,6 +75,7 @@ export default function Home() {
   const [loadingMaps, setLoadingMaps] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
+  const [showChat, setShowChat] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
 
   useEffect(() => {
@@ -617,6 +619,21 @@ export default function Home() {
       >
         Invite collaborator
       </button>
+            <button
+        type="button"
+        onClick={() => {
+          if (!currentMapId) {
+            setSaveMessage("Save the map first to open chat.");
+            setMenuOpen(false);
+            return;
+          }
+          setShowChat(true);
+          setMenuOpen(false);
+        }}
+        className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-left text-sm font-medium"
+      >
+        Workspace chat
+      </button>
       <button
         type="button"
         onClick={() => {
@@ -927,7 +944,13 @@ export default function Home() {
         isPaid={isPaid}
         isOwner={!isCollaborator}
       />
-
+             <WorkspaceChat
+        open={showChat}
+        onClose={() => setShowChat(false)}
+        mapId={currentMapId}
+        currentUserId={currentUserId}
+      />
+     
       {showSavedMaps ? (
         <div className="absolute inset-0 z-40 flex items-start justify-center bg-black/60 p-4 pt-20 backdrop-blur-sm">
           <div className="max-h-[70dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/10 bg-lab-surface p-4 shadow-2xl">
