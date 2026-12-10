@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import type { MindMapNode } from "@/lib/mindmap";
@@ -20,8 +20,7 @@ export default function KnowledgePanel({
   expanding,
 }: KnowledgePanelProps) {
   const [loading, setLoading] = useState(false);
-  const [explanation, setExplanation] =
-    useState<string | null>(null);
+  const [explanation, setExplanation] = useState<string | null>(null);
   const [explanationNodeId, setExplanationNodeId] = useState<string | null>(null);
   const [explanationError, setExplanationError] = useState<string | null>(null);
   const [explanationErrorNodeId, setExplanationErrorNodeId] = useState<string | null>(null);
@@ -34,14 +33,34 @@ export default function KnowledgePanel({
   const [quizNeedsUpgrade, setQuizNeedsUpgrade] = useState(false);
   const [quizNodeId, setQuizNodeId] = useState<string | null>(null);
   const [example, setExample] = useState<string | null>(null);
-const [exampleLoading, setExampleLoading] = useState(false);
-const [exampleError, setExampleError] = useState<string | null>(null);
+  const [exampleNodeId, setExampleNodeId] = useState<string | null>(null);
+  const [exampleLoading, setExampleLoading] = useState(false);
+  const [exampleError, setExampleError] = useState<string | null>(null);
 
+  // Reset AI content when the selected node changes
+  useEffect(() => {
+    setLoading(false);
+    setExplanation(null);
+    setExplanationNodeId(null);
+    setExplanationError(null);
+    setExplanationErrorNodeId(null);
+    setExplanationNeedsUpgrade(false);
+    setExample(null);
+    setExampleNodeId(null);
+    setExampleLoading(false);
+    setExampleError(null);
+    setQuizQuestions(null);
+    setQuizAnswers([]);
+    setCheckedQuestions([]);
+    setQuizLoading(false);
+    setQuizError(null);
+    setQuizNeedsUpgrade(false);
+    setQuizNodeId(null);
+  }, [node?.id]);
 
   if (!node) return null;
   const selectedNode = node;
 
- 
   async function explainSimpler() {
     setLoading(true);
     setExplanation(null);
@@ -96,6 +115,7 @@ const [exampleError, setExampleError] = useState<string | null>(null);
     setExampleLoading(true);
     setExampleError(null);
     setExample(null);
+    setExampleNodeId(null);
 
     try {
       const response = await fetch("/api/explain", {
@@ -117,6 +137,7 @@ const [exampleError, setExampleError] = useState<string | null>(null);
       }
 
       setExample(data.explanation);
+      setExampleNodeId(selectedNode.id);
     } catch (error) {
       console.error("Example generation error:", error);
       setExampleError(
@@ -126,8 +147,6 @@ const [exampleError, setExampleError] = useState<string | null>(null);
       setExampleLoading(false);
     }
   }
-
-
 
   async function generateQuiz() {
     setQuizLoading(true);
@@ -163,8 +182,6 @@ const [exampleError, setExampleError] = useState<string | null>(null);
     } finally {
       setQuizLoading(false);
     }
-
-    
   }
 
   function checkQuizAnswer(questionIndex: number) {
@@ -176,8 +193,8 @@ const [exampleError, setExampleError] = useState<string | null>(null);
   const showQuiz = quizQuestions && quizNodeId === selectedNode.id;
   const quizComplete = Boolean(
     showQuiz &&
-    checkedQuestions.length === quizQuestions.length &&
-    checkedQuestions.every(Boolean)
+      checkedQuestions.length === quizQuestions.length &&
+      checkedQuestions.every(Boolean)
   );
   const quizScore = showQuiz
     ? quizQuestions.reduce(
@@ -194,19 +211,10 @@ const [exampleError, setExampleError] = useState<string | null>(null);
 
   return (
     <aside className="absolute bottom-3 left-3 right-3 top-auto z-30 max-h-[45dvh] sm:max-h-[52dvh] overflow-y-auto rounded-2xl border border-white/10 bg-lab-surface/95 p-4 text-white shadow-2xl backdrop-blur-xl sm:bottom-5 sm:p-5 md:bottom-auto md:left-auto md:right-5 md:top-56 md:max-h-[calc(100dvh-15rem)] md:w-[22rem] 2xl:top-24 2xl:max-h-[calc(100dvh-7rem)]">
-
-      {/* Header */}
-
       <div className="mb-5 flex items-start justify-between gap-4">
-
         <div>
-          <p className="mb-1 text-xs uppercase tracking-widest text-lab-lime">
-            Concept
-          </p>
-
-          <h2 className="break-words text-xl font-bold tracking-[-0.02em]">
-            {node.label}
-          </h2>
+          <p className="mb-1 text-xs uppercase tracking-widest text-lab-lime">Concept</p>
+          <h2 className="break-words text-xl font-bold tracking-[-0.02em]">{node.label}</h2>
         </div>
 
         <button
@@ -215,41 +223,23 @@ const [exampleError, setExampleError] = useState<string | null>(null);
         >
           ✕
         </button>
-
       </div>
-
-      {/* Original Description */}
 
       <div className="mb-5 rounded-xl border border-white/10 bg-white/5 p-4">
-
         <p className="whitespace-pre-wrap break-words text-sm leading-6 text-white/70">
-          {node.description ||
-            "No description available yet."}
+          {node.description || "No description available yet."}
         </p>
-
       </div>
-
-      {/* AI Explanation */}
 
       {explanation && explanationNodeId === selectedNode.id && (
         <div className="mb-5 rounded-xl border border-lab-lime/20 bg-lab-lime/10 p-4">
-
           <div className="mb-2 flex items-center gap-2">
-
-            <span className="text-lab-lime">
-              ✦
-            </span>
-
+            <span className="text-lab-lime">✦</span>
             <span className="text-xs font-medium uppercase tracking-widest text-lab-lime">
               Simpler explanation
             </span>
-
           </div>
-
-          <p className="text-sm leading-6 text-white/80">
-            {explanation}
-          </p>
-
+          <p className="text-sm leading-6 text-white/80">{explanation}</p>
         </div>
       )}
 
@@ -264,67 +254,49 @@ const [exampleError, setExampleError] = useState<string | null>(null);
         </p>
       ) : null}
 
-      {example && (
-  <div className="mb-5 rounded-xl border border-white/10 bg-white/5 p-4">
-    <div className="mb-2 flex items-center gap-2">
-      <span className="text-lab-lime">✦</span>
-      <span className="text-xs font-medium uppercase tracking-widest text-lab-lime">
-        Real-world example
-      </span>
-    </div>
+      {example && exampleNodeId === selectedNode.id ? (
+        <div className="mb-5 rounded-xl border border-white/10 bg-white/5 p-4">
+          <div className="mb-2 flex items-center gap-2">
+            <span className="text-lab-lime">✦</span>
+            <span className="text-xs font-medium uppercase tracking-widest text-lab-lime">
+              Real-world example
+            </span>
+          </div>
+          <p className="whitespace-pre-wrap text-sm leading-6 text-white/80">{example}</p>
+        </div>
+      ) : null}
 
-    <p className="whitespace-pre-wrap text-sm leading-6 text-white/80">
-      {example}
-    </p>
-  </div>
-)}
-
-{exampleError && (
-  <p role="alert" className="mb-4 text-sm text-red-300">
-    {exampleError}
-  </p>
-)}
-
-      {/* Action Buttons */}
+      {exampleError ? (
+        <p role="alert" className="mb-4 text-sm text-red-300">
+          {exampleError}
+        </p>
+      ) : null}
 
       <div className="grid grid-cols-2 gap-2">
-
-        {/* Explain Simpler */}
-
         <button
           onClick={explainSimpler}
           disabled={loading}
           className="rounded-xl border border-lab-lime/20 bg-lab-lime/10 px-3 py-2 text-sm transition hover:bg-lab-lime/20 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {loading
-            ? "Thinking..."
-            : "Explain simpler"}
+          {loading ? "Thinking..." : "Explain simpler"}
         </button>
 
-        {/* Give Example */}
-
         <button
-  type="button"
-  onClick={() => void giveExample()}
-  disabled={exampleLoading}
-  className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm transition hover:bg-white/10 disabled:cursor-wait disabled:opacity-50"
->
-  {exampleLoading ? "Generating example..." : "Give example"}
-</button>
-
-        {/* Explore Deeper */}
+          type="button"
+          onClick={() => void giveExample()}
+          disabled={exampleLoading}
+          className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm transition hover:bg-white/10 disabled:cursor-wait disabled:opacity-50"
+        >
+          {exampleLoading ? "Generating example..." : "Give example"}
+        </button>
 
         <button
           onClick={onExpand}
           disabled={expanding}
           className="col-span-2 rounded-xl border border-lab-lime/20 bg-lab-lime/10 px-3 py-2 text-sm font-medium transition hover:bg-lab-lime/20 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {expanding
-            ? "Exploring..."
-            : "Explore deeper"}
+          {expanding ? "Exploring..." : "Explore deeper"}
         </button>
-
-        {/* Quiz Me */}
 
         <button
           onClick={() => void generateQuiz()}
@@ -334,7 +306,6 @@ const [exampleError, setExampleError] = useState<string | null>(null);
         >
           {quizLoading ? "Building quiz..." : showQuiz ? "New quiz" : "Quiz me"}
         </button>
-
       </div>
 
       {quizError ? (
@@ -349,7 +320,10 @@ const [exampleError, setExampleError] = useState<string | null>(null);
       ) : null}
 
       {showQuiz ? (
-        <section aria-label={`Quiz about ${selectedNode.label}`} className="mt-5 space-y-4 border-t border-white/10 pt-4">
+        <section
+          aria-label={`Quiz about ${selectedNode.label}`}
+          className="mt-5 space-y-4 border-t border-white/10 pt-4"
+        >
           {quizQuestions.map((question, questionIndex) => {
             const selectedAnswer = quizAnswers[questionIndex];
             const checked = checkedQuestions[questionIndex];
@@ -363,13 +337,14 @@ const [exampleError, setExampleError] = useState<string | null>(null);
                   {question.options.map((option, optionIndex) => {
                     const isSelected = selectedAnswer === optionIndex;
                     const isCorrect = optionIndex === question.correctIndex;
-                    const optionStyle = checked && isCorrect
-                      ? "border-lab-lime/40 bg-lab-lime/10 text-lab-lime-soft"
-                      : checked && isSelected
-                        ? "border-lab-copper/40 bg-lab-copper/10 text-lab-copper-soft"
-                        : isSelected
-                          ? "border-lab-lime/30 bg-lab-lime/8 text-white"
-                          : "border-white/10 bg-white/[0.03] text-white/70 hover:bg-white/[0.07]";
+                    const optionStyle =
+                      checked && isCorrect
+                        ? "border-lab-lime/40 bg-lab-lime/10 text-lab-lime-soft"
+                        : checked && isSelected
+                          ? "border-lab-copper/40 bg-lab-copper/10 text-lab-copper-soft"
+                          : isSelected
+                            ? "border-lab-lime/30 bg-lab-lime/8 text-white"
+                            : "border-white/10 bg-white/[0.03] text-white/70 hover:bg-white/[0.07]";
 
                     return (
                       <button
@@ -379,12 +354,16 @@ const [exampleError, setExampleError] = useState<string | null>(null);
                         aria-pressed={isSelected}
                         onClick={() =>
                           setQuizAnswers((current) =>
-                            current.map((answer, index) => index === questionIndex ? optionIndex : answer)
+                            current.map((answer, index) =>
+                              index === questionIndex ? optionIndex : answer
+                            )
                           )
                         }
                         className={`flex min-h-10 w-full items-start gap-2 rounded-lg border px-3 py-2 text-left text-xs leading-5 transition disabled:cursor-default ${optionStyle}`}
                       >
-                        <span className="shrink-0 font-semibold">{String.fromCharCode(65 + optionIndex)}.</span>
+                        <span className="shrink-0 font-semibold">
+                          {String.fromCharCode(65 + optionIndex)}.
+                        </span>
                         <span>{option}</span>
                       </button>
                     );
@@ -392,7 +371,13 @@ const [exampleError, setExampleError] = useState<string | null>(null);
                 </div>
 
                 {checked ? (
-                  <p className={`text-xs leading-5 ${selectedAnswer === question.correctIndex ? "text-lab-lime-soft" : "text-lab-copper-soft"}`}>
+                  <p
+                    className={`text-xs leading-5 ${
+                      selectedAnswer === question.correctIndex
+                        ? "text-lab-lime-soft"
+                        : "text-lab-copper-soft"
+                    }`}
+                  >
                     {selectedAnswer === question.correctIndex ? "Correct. " : "Not quite. "}
                     {question.explanation}
                   </p>
@@ -411,13 +396,15 @@ const [exampleError, setExampleError] = useState<string | null>(null);
           })}
 
           {quizComplete ? (
-            <p role="status" className="rounded-lg border border-lab-lime/20 bg-lab-lime/8 px-3 py-2 text-sm font-medium text-lab-lime-soft">
+            <p
+              role="status"
+              className="rounded-lg border border-lab-lime/20 bg-lab-lime/8 px-3 py-2 text-sm font-medium text-lab-lime-soft"
+            >
               Score: {quizScore} / {quizQuestions.length}
             </p>
           ) : null}
         </section>
       ) : null}
-
     </aside>
   );
 }
