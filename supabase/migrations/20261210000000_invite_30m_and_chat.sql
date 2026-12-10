@@ -26,7 +26,7 @@ begin
   if p_role is distinct from 'collaborator' then
     return jsonb_build_object('success', false, 'code', 'invalid_role');
   end if;
-  if length(v_email) > 254 or v_email !~ '^[^@[:space:]]+@[^@[:space:]]+(\\.[^@[:space:]]+)+$' then
+  if length(v_email) > 254 or v_email !~ '^[^@[:space:]]+@[^@[:space:]]+([.][^@[:space:]]+)+$' then
     return jsonb_build_object('success', false, 'code', 'invalid_email');
   end if;
   if not public.is_research_map_owner(p_map_id) then
