@@ -51,7 +51,7 @@ export async function GET(request: Request) {
       .from("research_map_messages")
       .select("id, body, user_id, created_at")
       .eq("map_id", mapId)
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: false })
       .limit(100);
 
     if (error) {
@@ -72,10 +72,12 @@ export async function GET(request: Request) {
       }
     }
 
-    const messages = (data ?? []).map((m) => ({
-      ...m,
-      email: emailById[m.user_id] ?? (m.user_id === user.id ? user.email : null),
-    }));
+    const messages = (data ?? [])
+      .map((m) => ({
+        ...m,
+        email: emailById[m.user_id] ?? (m.user_id === user.id ? user.email : null),
+      }))
+      .reverse();
 
     return NextResponse.json({ messages });
   } catch (error) {

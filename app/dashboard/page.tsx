@@ -77,6 +77,10 @@ export default function Home() {
   const [showInvite, setShowInvite] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
+  const [workspacePresence, setWorkspacePresence] = useState<{
+    mapId: string;
+    collaboratorCount: number;
+  } | null>(null);
 
   useEffect(() => {
     const loadUser = async () => {
@@ -128,6 +132,50 @@ export default function Home() {
     });
     return () => subscription.unsubscribe();
   }, [router, setEdges, setNodes]);
+
+  useEffect(() => {
+    if (!currentMapId || !currentUserId) return;
+
+    const channel = getSupabase().channel(`workspace-presence:${currentMapId}`, {
+      config: { presence: { key: currentUserId } },
+    });
+
+    const updateActiveCollaborators = () => {
+      const presenceState = channel.presenceState() as Record<
+        string,
+        Array<{ userId?: unknown }>
+      >;
+      const activeUserIds = new Set(
+        Object.values(presenceState)
+          .flat()
+          .map((presence) => presence.userId)
+          .filter(
+            (userId): userId is string =>
+              typeof userId === "string" && userId !== currentUserId
+          )
+      );
+      setWorkspacePresence({ mapId: currentMapId, collaboratorCount: activeUserIds.size });
+    };
+
+    channel
+      .on("presence", { event: "sync" }, updateActiveCollaborators)
+      .on("presence", { event: "join" }, updateActiveCollaborators)
+      .on("presence", { event: "leave" }, updateActiveCollaborators)
+      .subscribe(async (status) => {
+        if (status === "SUBSCRIBED") {
+          const response = await channel.track({ userId: currentUserId });
+          if (response !== "ok") {
+            console.error("Could not publish workspace presence:", response);
+          }
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          console.error("Workspace presence connection failed:", status);
+        }
+      });
+
+    return () => {
+      void getSupabase().removeChannel(channel);
+    };
+  }, [currentMapId, currentUserId]);
 
   const onConnect = useCallback(
     (connection: Connection) => setEdges((eds) => addEdge(connection, eds)),
@@ -692,6 +740,9 @@ export default function Home() {
     </>
   );
 
+  const activeCollaboratorCount =
+    workspacePresence?.mapId === currentMapId ? workspacePresence.collaboratorCount : 0;
+
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-background font-sans text-foreground">
       <header className="absolute left-0 right-0 top-0 z-30 border-b border-white/10 bg-background/95 backdrop-blur-xl">
@@ -831,6 +882,21 @@ export default function Home() {
           </div>
         ) : null}
       </header>
+      {currentMapId ? (
+        <div
+          className="absolute right-3 top-[4.5rem] z-20 rounded-full border border-white/10 bg-lab-surface/90 px-3 py-1.5 text-xs text-white/65 shadow-lg backdrop-blur sm:right-4"
+          aria-live="polite"
+        >
+          <span
+            className={`mr-1.5 inline-block h-2 w-2 rounded-full ${
+              activeCollaboratorCount > 0 ? "bg-lab-lime" : "bg-white/30"
+            }`}
+          />
+          {activeCollaboratorCount > 0
+            ? `${activeCollaboratorCount} collaborator${activeCollaboratorCount === 1 ? "" : "s"} active`
+            : "No collaborators active"}
+        </div>
+      ) : null}
 <div className={`h-full w-full ${menuOpen ? "pt-72" : "pt-16"} lg:pt-[68px]`}>
       
         <MindMap
@@ -945,6 +1011,7 @@ export default function Home() {
         isOwner={!isCollaborator}
       />
              <WorkspaceChat
+               key={currentMapId ?? "unsaved"}
         open={showChat}
         onClose={() => setShowChat(false)}
         mapId={currentMapId}

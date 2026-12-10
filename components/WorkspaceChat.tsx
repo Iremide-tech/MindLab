@@ -18,6 +18,18 @@ type WorkspaceChatProps = {
   onClose: () => void;
 };
 
+function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]) {
+  const messagesById = new Map(current.map((message) => [message.id, message]));
+  for (const message of incoming) {
+    messagesById.set(message.id, message);
+  }
+  return [...messagesById.values()].sort(
+    (first, second) =>
+      new Date(first.created_at).getTime() - new Date(second.created_at).getTime() ||
+      first.id.localeCompare(second.id)
+  );
+}
+
 export default function WorkspaceChat({
   open,
   mapId,
@@ -46,7 +58,7 @@ export default function WorkspaceChat({
       if (!response.ok) {
         throw new Error(data?.error || "Could not load chat.");
       }
-      setMessages(data?.messages ?? []);
+      setMessages((current) => mergeMessages(current, data?.messages ?? []));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load chat.");
     } finally {
@@ -56,9 +68,12 @@ export default function WorkspaceChat({
 
   useEffect(() => {
     if (open && mapId) {
-      void loadMessages();
-      const timer = window.setInterval(() => void loadMessages(), 8000);
-      return () => window.clearInterval(timer);
+      const initialLoad = window.setTimeout(() => void loadMessages(), 0);
+      const timer = window.setInterval(() => void loadMessages(), 2000);
+      return () => {
+        window.clearTimeout(initialLoad);
+        window.clearInterval(timer);
+      };
     }
   }, [open, mapId, loadMessages]);
 
@@ -88,7 +103,7 @@ export default function WorkspaceChat({
         throw new Error(data?.error || "Could not send message.");
       }
       if (data?.message) {
-        setMessages((current) => [...current, data.message!]);
+        setMessages((current) => mergeMessages(current, [data.message!]));
       }
       setText("");
     } catch (err) {
