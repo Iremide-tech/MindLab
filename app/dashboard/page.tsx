@@ -1,1 +1,7 @@
-TOO_LARGE_USE_ALTERNATE
+"use client";
+
+import DashboardApp from "@/components/DashboardApp";
+
+export default function Home() {
+  return <DashboardApp />;
+}
