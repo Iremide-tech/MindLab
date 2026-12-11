@@ -20,6 +20,7 @@ import type { MindMapNode } from "@/lib/mindmap";
 import { createClient } from "@/lib/supabase/client";
 import InviteCollaboratorModal from "@/components/InviteCollaboratorModal";
 import WorkspaceChat from "@/components/WorkspaceChat";
+import { useWorkspaceCollab } from "@/hooks/useWorkspaceCollab";
 
 type SavedResearchMap = {
   id: string;
@@ -77,10 +78,16 @@ export default function Home() {
   const [showInvite, setShowInvite] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
-  const [workspacePresence, setWorkspacePresence] = useState<{
-    mapId: string;
-    collaboratorCount: number;
-  } | null>(null);
+  const { workspacePresence } = useWorkspaceCollab({
+    mapId: currentMapId,
+    userId: currentUserId,
+    userEmail,
+    nodes,
+    edges,
+    setNodes,
+    setEdges,
+    getSupabase,
+  });
 
   useEffect(() => {
     const loadUser = async () => {
@@ -132,50 +139,6 @@ export default function Home() {
     });
     return () => subscription.unsubscribe();
   }, [router, setEdges, setNodes]);
-
-  useEffect(() => {
-    if (!currentMapId || !currentUserId) return;
-
-    const channel = getSupabase().channel(`workspace-presence:${currentMapId}`, {
-      config: { presence: { key: currentUserId } },
-    });
-
-    const updateActiveCollaborators = () => {
-      const presenceState = channel.presenceState() as Record<
-        string,
-        Array<{ userId?: unknown }>
-      >;
-      const activeUserIds = new Set(
-        Object.values(presenceState)
-          .flat()
-          .map((presence) => presence.userId)
-          .filter(
-            (userId): userId is string =>
-              typeof userId === "string" && userId !== currentUserId
-          )
-      );
-      setWorkspacePresence({ mapId: currentMapId, collaboratorCount: activeUserIds.size });
-    };
-
-    channel
-      .on("presence", { event: "sync" }, updateActiveCollaborators)
-      .on("presence", { event: "join" }, updateActiveCollaborators)
-      .on("presence", { event: "leave" }, updateActiveCollaborators)
-      .subscribe(async (status) => {
-        if (status === "SUBSCRIBED") {
-          const response = await channel.track({ userId: currentUserId });
-          if (response !== "ok") {
-            console.error("Could not publish workspace presence:", response);
-          }
-        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          console.error("Workspace presence connection failed:", status);
-        }
-      });
-
-    return () => {
-      void getSupabase().removeChannel(channel);
-    };
-  }, [currentMapId, currentUserId]);
 
   const onConnect = useCallback(
     (connection: Connection) => setEdges((eds) => addEdge(connection, eds)),
