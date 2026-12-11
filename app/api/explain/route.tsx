@@ -112,9 +112,9 @@ export async function POST(request: Request) {
     const prompt =
       mode === "example"
         ? `
-You are an AI research tutor.
+You are an expert tutor writing for a serious student.
 
-Give a concrete, easy-to-understand real-world example of this concept.
+Give a concrete, vivid real-world example of this concept that actually teaches it.
 
 Concept:
 ${label}
@@ -122,19 +122,20 @@ ${label}
 Current description:
 ${description || "No description provided."}
 
+Structure your answer like this (use short paragraphs, not bullet labels in the output):
+1) Open with a specific scenario (who, where, what happens).
+2) Walk through 2–3 steps of what happens and why each step matters for the concept.
+3) Explicitly connect the scenario back to the concept in plain language.
+4) End with one practical takeaway the student can use.
+
 Rules:
-- Start with a realistic, relatable scenario.
-- Explain exactly how the example demonstrates the concept, in 2–4 short paragraphs if needed.
-- Cover the key idea, why it matters, and one practical takeaway.
-- Use simple language without unnecessary jargon.
-- Keep the response about 120–180 words (prefer finishing cleanly over running long).
-- Ensure the example is accurate and relevant.
-- CRITICAL: Always end with a complete sentence and final punctuation. Never stop mid-sentence.
+- About 180–280 words.
+- Accurate, specific, and easy to follow.
+- Prefer everyday language; define any necessary technical term in one short clause.
+- CRITICAL: Always finish with a complete sentence and final punctuation. Never stop mid-sentence.
 `
         : `
-You are an AI research tutor.
-
-Explain this concept in a clearer, simpler way without losing the important ideas.
+You are an expert tutor. Explain this concept so a smart beginner truly understands it—not a shallow paraphrase.
 
 Concept:
 ${label}
@@ -142,16 +143,18 @@ ${label}
 Current description:
 ${description || "No description provided."}
 
+Structure (write in flowing paragraphs, no numbered headings in the output):
+1) One clear definition in plain language.
+2) How it works / the core mechanism in everyday terms.
+3) Why it matters (one real consequence or use).
+4) One short analogy if it helps.
+5) One common confusion or mistake, and the correct way to think about it.
+
 Rules:
-- Teach a curious student who is smart but new to the topic.
-- Open with a one-sentence plain-language definition.
-- Then explain the main idea in everyday language.
-- Use one short analogy when it helps.
-- Cover what it is, why it matters, and how it connects to related ideas when useful.
-- Avoid unnecessary jargon; if a technical term is essential, define it briefly.
-- Do not oversimplify so much that the explanation becomes inaccurate or incomplete.
-- Write a self-contained explanation of about 120–180 words.
-- CRITICAL: Use complete sentences only. End after a finished sentence with a period, question mark, or exclamation mark. Never stop mid-sentence.
+- About 200–320 words—enough depth to teach, not a tweet.
+- Keep important nuance; do not oversimplify into something wrong.
+- If a technical term is essential, define it briefly in place.
+- CRITICAL: Complete sentences only. End with final punctuation. Never stop mid-sentence.
 `;
 
     const response = await ai.interactions.create({
@@ -166,13 +169,12 @@ Rules:
       throw new Error("The AI returned an empty explanation.");
     }
 
-    // Apply completion cleanup for both simpler and example modes
     if (!endsWithCompleteSentence(explanation)) {
       try {
         const rewriteInstruction =
           mode === "example"
-            ? `Rewrite this real-world example as one self-contained 120–180 word response. Keep the scenario and the concept link; use only complete sentences and end with punctuation. Do not mention that you are rewriting it.\n\n${explanation}`
-            : `Rewrite this explanation as one self-contained 120–180 word response for a curious student. Keep the key ideas; use only complete sentences and end with punctuation. Do not mention that you are rewriting it.\n\n${explanation}`;
+            ? `Rewrite this real-world example as one self-contained 180–280 word response. Keep the scenario, the concept link, and a practical takeaway. Use only complete sentences and end with punctuation. Do not mention that you are rewriting it.\n\n${explanation}`
+            : `Rewrite this explanation as one self-contained 200–320 word response for a curious student. Keep definition, how it works, why it matters, and one common confusion. Use only complete sentences and end with punctuation. Do not mention that you are rewriting it.\n\n${explanation}`;
 
         const retry = await ai.interactions.create({
           model: "gemini-3.8-flash",
