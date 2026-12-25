@@ -58,22 +58,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "enabled (boolean) is required." }, { status: 400 });
     }
 
-    // Ensure a plan row exists, then set the flag
-    const { error: upsertError } = await supabase.from("user_plans").upsert(
-      {
-        user_id: user.id,
-        plan_code: "free",
-        status: "active",
-        provider: "manual",
-        daily_reminder_enabled: enabled,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id" }
-    );
+    const { data: existing } = await supabase
+      .from("user_plans")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
 
-    if (upsertError) {
-      // If upsert conflicts with plan_code constraints on existing paid rows,
-      // fall back to update-only of the reminder flag.
+    if (existing) {
       const { error: updateError } = await supabase
         .from("user_plans")
         .update({
@@ -83,22 +74,27 @@ export async function POST(request: Request) {
         .eq("user_id", user.id);
 
       if (updateError) {
-        console.error("Reminder preference save failed:", upsertError, updateError);
-        // Try RPC-style path: insert minimal then update
-        const { error: insertError } = await supabase.from("user_plans").insert({
-          user_id: user.id,
-          plan_code: "free",
-          status: "active",
-          provider: "manual",
-          daily_reminder_enabled: enabled,
-        });
-        if (insertError) {
-          console.error("Reminder insert failed:", insertError);
-          return NextResponse.json(
-            { error: "Unable to save reminder setting." },
-            { status: 500 }
-          );
-        }
+        console.error("Reminder preference update failed:", updateError);
+        return NextResponse.json(
+          { error: "Unable to save reminder setting." },
+          { status: 500 }
+        );
+      }
+    } else {
+      const { error: insertError } = await supabase.from("user_plans").insert({
+        user_id: user.id,
+        plan_code: "free",
+        status: "active",
+        provider: "manual",
+        daily_reminder_enabled: enabled,
+      });
+
+      if (insertError) {
+        console.error("Reminder preference insert failed:", insertError);
+        return NextResponse.json(
+          { error: "Unable to save reminder setting." },
+          { status: 500 }
+        );
       }
     }
 
