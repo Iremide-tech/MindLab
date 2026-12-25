@@ -3,6 +3,7 @@
 import { useState } from "react";
 import BillingSummary from "@/components/BillingSummary";
 import MindLabMark from "@/components/MindLabMark";
+import ReminderToggle from "@/components/ReminderToggle";
 
 export type DashboardHomeMap = {
   id: string;
@@ -129,6 +130,10 @@ export default function DashboardHome({
           >
             + Create new workspace
           </button>
+        </div>
+
+        <div className="mb-6 max-w-md">
+          <ReminderToggle />
         </div>
 
         {loadingMaps ? (
