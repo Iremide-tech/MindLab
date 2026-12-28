@@ -180,7 +180,7 @@ export default function LandingPage() {
           <Link href="/pricing">Pricing</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
-          <span>A product by Orion</span>
+          <span>A product by 0rion Labs</span>
         </span>
       </footer>
     </main>

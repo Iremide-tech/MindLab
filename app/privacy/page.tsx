@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const updated = "November 27, 2026";
+const updated = "December 28, 2026";
 
 export default function PrivacyPage() {
   return (
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-foreground">1. Who we are</h2>
             <p>
-              MindLab AI (“MindLab”, “we”, “us”) is a product of Orion Cybernetics.
+              MindLab AI (“MindLab”, “we”, “us”) is a product of 0rion Labs.
               This policy explains what information we collect when you use{" "}
               <a href="https://www.usemindlab.com" className="text-lab-lime hover:underline">
                 usemindlab.com

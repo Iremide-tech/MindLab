@@ -6,12 +6,12 @@ import styles from "../landing.module.css";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "MindLab is an AI-powered visual workspace for learning and research—the first product from Orion Cybernetics, founded by Iremide Awobodu.",
+    "MindLab is an AI-powered visual workspace for learning and research—the first product from 0rion Labs, founded by Iremide Awobodu.",
   alternates: { canonical: "/about" },
   openGraph: {
     title: "About MindLab AI",
     description:
-      "Built by Orion Cybernetics. Founded by Iremide Awobodu. Mapping how Africa learns—and where intelligence goes next.",
+      "Built by 0rion Labs. Founded by Iremide Awobodu. Mapping how Africa learns—and where intelligence goes next.",
     url: "/about",
   },
 };
@@ -54,7 +54,7 @@ export default function AboutPage() {
       <section className={styles.hero}>
         <div className={styles.heroMeta}>
           <span>02 / ABOUT</span>
-          <span>ORION CYBERNETICS</span>
+          <span>0RION LABS</span>
         </div>
         <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
@@ -137,7 +137,7 @@ export default function AboutPage() {
               Iremide Awobodu
             </p>
             <p style={{ margin: "12px 0 0", color: "#bcc2b7", fontSize: 14, lineHeight: 1.65 }}>
-              Founder of Orion Cybernetics and MindLab AI. Building tools that make
+              Founder of 0rion Labs and MindLab AI. Building tools that make
               thinking visible—and a company that aims to put Nigerian and African
               talent at the frontier of artificial intelligence.
             </p>
@@ -156,12 +156,12 @@ export default function AboutPage() {
       <section className={styles.closing}>
         <p className={styles.eyebrow}>The long game</p>
         <h2>
-          ORION
+          0RION
           <br />
-          CYBERNETICS.
+          LABS.
         </h2>
         <p className={styles.intro} style={{ marginBottom: 20, maxWidth: 560 }}>
-          MindLab is chapter one. Orion Cybernetics is the company behind it—and the
+          MindLab is chapter one. 0rion Labs is the company behind it—and the
           ambition is larger than a single product.
         </p>
         <p className={styles.intro} style={{ marginBottom: 20, maxWidth: 560 }}>
@@ -199,7 +199,7 @@ export default function AboutPage() {
           <Link href="/pricing">Pricing</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
-          <span>A product by Orion</span>
+          <span>A product by 0rion Labs</span>
         </span>
       </footer>
     </main>

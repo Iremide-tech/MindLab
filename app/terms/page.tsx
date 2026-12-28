@@ -4,11 +4,11 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "Terms that govern your use of MindLab AI, the research and knowledge-mapping workspace by Orion Cybernetics.",
+    "Terms that govern your use of MindLab AI, the research and knowledge-mapping workspace by 0rion Labs.",
   alternates: { canonical: "/terms" },
 };
 
-const updated = "November 17, 2026";
+const updated = "December 28, 2026";
 
 export default function TermsPage() {
   return (
@@ -31,9 +31,9 @@ export default function TermsPage() {
             <h2 className="text-lg font-semibold text-foreground">1. Agreement</h2>
             <p>
               These Terms of Service (“Terms”) govern your access to and use of
-              MindLab AI (“MindLab”, “the Service”), a product of Orion
-              Cybernetics. By creating an account or using the Service, you agree
-              to these Terms and our{" "}
+              MindLab AI (“MindLab”, “the Service”), a product of 0rion Labs. By
+              creating an account or using the Service, you agree to these Terms
+              and our{" "}
               <Link href="/privacy" className="text-lab-lime hover:underline">
                 Privacy Policy
               </Link>
@@ -132,9 +132,8 @@ export default function TermsPage() {
             <h2 className="text-lg font-semibold text-foreground">8. Intellectual property</h2>
             <p>
               The MindLab product, branding, and underlying software are owned by
-              Orion Cybernetics and its licensors. These Terms do not grant you
-              rights to our trademarks or source code beyond using the Service as
-              intended.
+              0rion Labs and its licensors. These Terms do not grant you rights to
+              our trademarks or source code beyond using the Service as intended.
             </p>
           </section>
 
