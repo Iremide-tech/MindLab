@@ -11,19 +11,35 @@ export async function GET() {
       return NextResponse.json({ error: "You must be logged in." }, { status: 401 });
     }
 
-    const { data, error } = await supabase
-      .from("user_plans")
-      .select("daily_reminder_enabled")
-      .eq("user_id", user.id)
-      .maybeSingle();
+    const { data, error } = await supabase.rpc("get_daily_reminder");
 
     if (error) {
-      console.error("Reminder preference load failed:", error);
-      return NextResponse.json({ error: "Unable to load reminder setting." }, { status: 500 });
+      // Fallback if RPC not migrated yet
+      const { data: row, error: selectError } = await supabase
+        .from("user_plans")
+        .select("daily_reminder_enabled")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (selectError) {
+        console.error("Reminder preference load failed:", error, selectError);
+        return NextResponse.json(
+          {
+            error: "Unable to load reminder setting.",
+            detail: selectError.message || error.message,
+          },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json(
+        { enabled: Boolean(row?.daily_reminder_enabled) },
+        { headers: { "Cache-Control": "private, no-store" } }
+      );
     }
 
     return NextResponse.json(
-      { enabled: Boolean(data?.daily_reminder_enabled) },
+      { enabled: Boolean(data) },
       { headers: { "Cache-Control": "private, no-store" } }
     );
   } catch (error) {
@@ -58,48 +74,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "enabled (boolean) is required." }, { status: 400 });
     }
 
-    const { data: existing } = await supabase
-      .from("user_plans")
-      .select("user_id")
-      .eq("user_id", user.id)
-      .maybeSingle();
+    const { data, error } = await supabase.rpc("set_daily_reminder", {
+      p_enabled: enabled,
+    });
 
-    if (existing) {
-      const { error: updateError } = await supabase
-        .from("user_plans")
-        .update({
-          daily_reminder_enabled: enabled,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("user_id", user.id);
-
-      if (updateError) {
-        console.error("Reminder preference update failed:", updateError);
-        return NextResponse.json(
-          { error: "Unable to save reminder setting." },
-          { status: 500 }
-        );
-      }
-    } else {
-      const { error: insertError } = await supabase.from("user_plans").insert({
-        user_id: user.id,
-        plan_code: "free",
-        status: "active",
-        provider: "manual",
-        daily_reminder_enabled: enabled,
-      });
-
-      if (insertError) {
-        console.error("Reminder preference insert failed:", insertError);
-        return NextResponse.json(
-          { error: "Unable to save reminder setting." },
-          { status: 500 }
-        );
-      }
+    if (error) {
+      console.error("Reminder preference save failed:", error);
+      return NextResponse.json(
+        {
+          error: "Unable to save reminder setting.",
+          detail: error.message,
+          code: error.code,
+        },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json(
-      { enabled },
+      { enabled: Boolean(data) },
       { headers: { "Cache-Control": "private, no-store" } }
     );
   } catch (error) {
